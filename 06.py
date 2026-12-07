@@ -86,3 +86,24 @@ for y in range(len(grid)):
 print(f"grid={grid}")
 
 print(f"center={grid[int(len(grid)/2)][int(len(grid)/2)]}")
+
+
+def find_id(id):
+    for y in range(len(grid)):
+        for x in range(len(grid)):
+            if grid[y][x] == id:
+                return (y, x)
+
+    return (-1, -1)
+
+
+coords_2026 = find_id("2026")
+coords_1 = find_id("1")
+coords_2 = find_id("2")
+coords_3 = find_id("3")
+print(f"coords_2026={coords_2026}")
+print(f"coords_1={coords_1} offset={(coords_1[0]-47, coords_1[1]+30)}")
+print(f"coords_2={coords_2} offset={(coords_2[0]-29, coords_2[1]+59)}")
+print(f"coords_3={coords_3} offset={(coords_3[0]-56, coords_3[1]+35)}")
+
+# 27, 45, use geogebra
