@@ -1,3 +1,5 @@
+import math
+
 seed = input().split(": ")[-1]
 pass_start = int(input().split(": ")[-1])
 pass_length = int(input().split(": ")[-1])
@@ -21,43 +23,31 @@ def extend_password(seed, pass_start, pass_length):
     return password
 
 
+# from a reddit post lol
 def extract_password(seed, pass_start, pass_length):
     print("extracting with the following parameters: ")
     print(f"seed={seed}")
     print(f"pass_start={pass_start}")
     print(f"pass_length={pass_length}")
 
-    password = ""
+    def find_original_idx(idx, seed):
+        produced_round = math.ceil((-1 + math.sqrt(1 + 8 * (idx - len(seed) + 1))) / 2)
+        idx = (
+            produced_round
+            + abs(idx - (produced_round * (produced_round + 1) // 2 + len(seed) - 1))
+            - 1
+        )
+        if idx >= len(seed):
+            return find_original_idx(idx, seed)
+        return idx
 
-    def get_index_pair_from_step(step, seed):
-        step += 1
-        step_sz = int(step * (step + 1) / 2)
-        length = step_sz + len(seed)
-        return ((step - 1, step + step - 1), (length - step + 1 - 1, length))
+    def find_password(start, length, seed):
+        password = ""
+        for i in range(length):
+            password += seed[find_original_idx(start + i - 1, seed)]
+        return password
 
-    print(f"get_index_pair_from_step(4, seed)={get_index_pair_from_step(4, seed)}")
-
-    minimum_steps = 0
-    pair = get_index_pair_from_step(minimum_steps, seed)
-
-    while pair[1][-1] < pass_start + pass_length:
-        minimum_steps += 1
-        pair = get_index_pair_from_step(minimum_steps, seed)
-
-    print(f"minimum_steps={minimum_steps}")
-    print(f"pair={pair}")
-
-    lhs_section = extend_password(seed, pair[0][0], pair[0][1] - pair[0][1])
-    print(f"lhs_section={lhs_section}")
-    lhs_section_extract = lhs_section[
-        pair[0][0]
-        + abs(pass_start - pair[0][0]) : pair[0][0]
-        + abs(pass_start - pair[0][0])
-        + pass_length
-    ]
-    print(f"lhs_section_extract={lhs_section[pair[0][0] : pair[0][1]]}")
-
-    return "".join(reversed(list(lhs_section_extract)))
+    return find_password(pass_start, pass_length, seed)
 
 
 password = extend_password(seed, pass_start, pass_length)
@@ -65,7 +55,7 @@ password = extend_password(seed, pass_start, pass_length)
 print(f"password={password}")
 print(f"extended={password[pass_start-1: pass_start + pass_length - 1]}")
 
-password = extract_password(seed, pass_start, pass_length)
+password = extract_password(seed, pass_start + 100000000000000, pass_length)
 # password = extract_password(seed, pass_start, pass_length)
 
 print(f"extracted={password}")
